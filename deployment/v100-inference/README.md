@@ -142,7 +142,7 @@ First-token timing starts at model prefill. Response timing includes prompt prep
 
 ### Reproducing a recorded test
 
-On the Docker host, select a project-owned Medium session with the verified model and runtime already staged. Set `AXGT_SESSION_ID` and `AXGT_GPU_UUIDS` from its current allocation (two UUIDs, comma-separated in CUDA order). Export `AXGT_RUNTIME_STAGE` as the session directory containing `runtime/usr/local`. Set `AXGT_MODEL_PATH` to the session-visible model directory. The launcher requires this variable and fails if it is unset.
+On the Docker host, select a project-owned Medium session with the verified model and runtime already staged. Set `AXGT_SESSION_ID` and `AXGT_GPU_UUIDS` from its current allocation (two UUIDs, comma-separated in CUDA order). Export `AXGT_RUNTIME_STAGE` as the session directory containing `runtime/usr/local`. The default model path is the AxonOS session user's `axonai-v100-fp16/model` directory; a custom path can be selected with `AXGT_MODEL_PATH`.
 
 ```bash
 bash run-context-1024.sh "${AXGT_SESSION_ID:?}" "${AXGT_GPU_UUIDS:?}" 2048
@@ -209,7 +209,7 @@ The container is nonprivileged, UID/GID 1000:1000, with all capabilities dropped
 
 ## Session 575 desktop-sharing decision, 2026-11-23
 
-At 06:21 UTC the live scheduler recorded project-reported session 575 as active, allocated, Medium, GPUs 1 and 2, desktop mode (SSH disabled). The scheduler container ID matched Docker. The remaining six cards were held by four other sessions, one card had no active or credit-grace claimant, and the lease showed 07:20:59 UTC at that snapshot.
+At 06:21 UTC the live scheduler recorded project-reported session 575 as active, allocated, Medium, GPUs 1 and 2, desktop mode (SSH disabled). The scheduler container ID matched Docker. Five of the remaining six cards were held by four other sessions, one card had no active or credit-grace claimant, and the lease showed 07:20:59 UTC at that snapshot.
 
 NVML reported 32,378 and 32,494 MiB free respectively, above the 29.130 GiB per-card planning budget. Process samples showed the desktop's Xorg and xfwm4 processes on GPU 1. GPU 2 had no listed process, and neither GPU had a compute process in the sample. The desktop retains access to both physical cards. UUID scoping isolates this pair from other GPU indices but provides no independent graphics/compute or VRAM allocation within the pair.
 
