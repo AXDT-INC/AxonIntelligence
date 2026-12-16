@@ -14,7 +14,7 @@ esac
 session=axgt-session-$1
 pair=$2
 tmp=${AXGT_RUNTIME_STAGE:?expected session-local runtime stage}
-model=${AXGT_MODEL_PATH:?set AXGT_MODEL_PATH to the session-staged model directory}
+model=${AXGT_MODEL_PATH:-/home/aXonian/axonai-v100-fp16/model}
 p=$tmp/runtime/usr/local
 history_dir=session575-smoke-20261123T0705Z
 work=$(mktemp -d "${TMPDIR:-/tmp}/axonai-$profile.XXXXXXXX")
