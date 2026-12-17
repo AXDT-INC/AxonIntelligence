@@ -5,9 +5,10 @@ answers and no Qwen answers under the 256-token limit. The [combined results](..
 explain why this limits conclusions about scientific reasoning. The run from
 27 November 2026 requires no restart.
 
-The [December 4,096-token pilot](../README.md#gpqa-diamond-pilot) used the AxonAI
-production service separately. Follow the [GPQA checklist](../TODO.md) for a
-new collection. The queue commands below apply to the original 256-token protocol.
+The [December pilot](../README.md#gpqa-diamond-pilot) scored AxonAI and Codex
+on two selected questions. The [planned GPT-6.3 Astra Extra High comparison](../TODO.md#frontier-comparison-with-gpt-63-astra-extra-high)
+excludes both pilot questions. The queue commands below apply only to the
+original 256-token protocol.
 
 `gpqa.py` adds GPQA to an existing L40S FP16 comparison without changing its frozen
 worker code, roster, ledger, checkpoints or completed outcomes. It lives outside

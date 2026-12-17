@@ -1,8 +1,9 @@
 # AxonAI-v1-27B scientific benchmarks
 
-**17 December 2026 update.** The [two-question GPQA Diamond pilot](#gpqa-diamond-pilot)
-with a 4,096-token output limit is complete. The [full follow-up](TODO.md)
-has not started. The tables below retain the original 256-token results.
+**17 December 2026 update.** AxonAI and Codex each scored **2/2** on the same
+[two selected GPQA Diamond questions](#gpqa-diamond-pilot). The
+[195-question frontier comparison](TODO.md#frontier-comparison-with-gpt-63-astra-extra-high)
+has not started. The November results below retain their original 256-token limit.
 
 The FP16 comparison with Qwen3.8-27B covered **6,199 questions and 12,398 returned responses**.
 On PubMedQA, the primary test of biomedical evidence interpretation, AxonAI answered
@@ -97,22 +98,42 @@ private reports, answer keys, examples and responses remain outside Git.
 
 ## GPQA Diamond pilot
 
-On 17 December 2026, AxonAI-v1-27B FP16 answered **2 of 2 selected questions
-correctly** with a 4,096-token output limit. Both responses ended naturally and
-produced parseable final answers. They averaged 3,030 generated tokens each.
+On 17 December 2026, both systems answered the same two questions correctly.
+We selected the first two eligible questions in the frozen order with original
+rendered inputs of at most 1,500 tokens. Both received the same question text
+and option order. For each system, an offline scorer verified the original
+report, roster and ordered prompts, then checked the two predictions directly
+against the private answer key.
+
+| System | Returned | Parsed | Correct | Generation settings |
+|---|---:|---:|---:|---|
+| AxonAI-v1-27B FP16 | 2/2 | 2/2 | 2/2 | Production system prompt, 4,096-token limit, sequential |
+| Codex, GPT-6.3 Astra Extra High requested | 2/2 | 2/2 | 2/2 | One fresh session per question, parallel, no matching token cap |
+
+The [AxonAI service](../v100-inference/README.md#private-api) ran on two 32 GB
+V100 GPUs. Both answers ended naturally, averaging 3,030 generated tokens.
 The two requests took 11 minutes 19 seconds in total.
 
-The pilot used the first two eligible questions in the frozen roster whose
-original rendered inputs were at most 1,500 tokens long. The [resident service](../v100-inference/README.md#private-api)
-ran on two 32 GB V100 GPUs with its production system prompt. The local scorer
-verified the original report and roster hashes, matched both prompts in order
-and checked the predictions against the private answer key. Only the aggregate
-scoring result was reported.
+Codex requested `gpt-6.3-astra` with `xhigh` reasoning. Each session received one
+question without earlier chat history, answer keys or the other system's
+predictions. The roughly 31-second collection window included setup. We have
+the requested configuration but no API receipt confirming the served model,
+token usage or reasoning budget.
 
-The pilot shows that the service can finish and correctly format long responses
-on these two questions. It cannot estimate accuracy across GPQA Diamond or
-isolate the effect of the output limit. The November run used a neutral prompt
-on L40S GPUs, and neither Qwen nor a frontier model took part in this pilot.
+The pilot demonstrates that AxonAI can complete long, correctly formatted
+answers on these two questions. The sample and different instructions,
+budgets and concurrency prevent conclusions about overall accuracy, model
+equivalence or relative speed. Qwen did not participate in this pilot.
 The original GPQA scores remain **14/197 for AxonAI and 0/197 for Qwen**.
 
-See the [GPQA follow-up checklist](TODO.md) for the remaining work and time estimates.
+## Answer-only timing check
+
+On three **synthetic questions** unrelated to GPQA, the same AxonAI service
+returned three valid single-letter answers and got two correct. Each request
+generated two tokens under a 32-token ceiling. The requests took 3.361 seconds
+in total, excluding pauses. The service reported ready afterward.
+
+This check measured the cost of requesting only a letter. It does not show
+whether that instruction preserves accuracy on difficult questions. These
+three cases are excluded from all benchmark scores. The [follow-up checklist](TODO.md)
+keeps the short format separate from the longer reasoning comparison.

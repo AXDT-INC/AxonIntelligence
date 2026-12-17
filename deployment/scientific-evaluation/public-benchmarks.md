@@ -2,6 +2,11 @@
 
 **[Completed FP16 results and limitations](README.md)** · The [L40S run](#l40s-local-execution-adaptation-27-november-2026) compared AxonAI-v1 with Qwen3.8-27B. Each model returned 6,199 responses, for a total of 12,398. The original 27 November 2026 proposal below included two V100s and two additional hosted models. Its 24,800 responses, 33 pair-hours and $250 budget were planning estimates. The completed run used only the two local models.
 
+The separate [December GPQA Diamond pilot](README.md#gpqa-diamond-pilot)
+used Codex configured for GPT-6.3 Astra Extra High. Its [planned follow-up](TODO.md#frontier-comparison-with-gpt-63-astra-extra-high)
+has a different model, reasoning setting and roster from the original hosted
+proposal below. No paid API run has started for this follow-up.
+
 ## What the repository supports
 
 Reviewed checkout `8eaa8d8595617abbacf90431e11533ff17c1406e`.
