@@ -6,6 +6,8 @@ Production validation used the merged FP16 model on two 32 GB V100 GPUs. Three i
 
 The [FP16 scientific benchmarks](deployment/scientific-evaluation/README.md) compared AxonAI-v1 with Qwen3.8-27B on 6,199 questions. The primary PubMedQA result was inconclusive. AxonAI delivered more correct answers on MedMCQA validation under a 256-token output limit, with substantial differences in how often the models produced a valid final answer. Clinical suitability remains unestablished.
 
+A separate [two-question GPQA Diamond pilot](deployment/scientific-evaluation/README.md#gpqa-diamond-pilot) tested a 4,096-token output limit. The [follow-up checklist](deployment/scientific-evaluation/TODO.md) tracks the remaining evaluation work.
+
 ## Quick start
 
 From the repository root, verify the tracked training, merge and conversion records on CPU. This check uses Python's standard library and requires neither model weights nor a service connection.

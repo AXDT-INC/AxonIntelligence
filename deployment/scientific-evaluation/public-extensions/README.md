@@ -1,9 +1,13 @@
 # Private GPQA Diamond extension
 
-**Completed.** Each model returned 197 responses. The scorer parsed 20 AxonAI
+**November 256-token run complete.** Each model returned 197 responses. The scorer parsed 20 AxonAI
 answers and no Qwen answers under the 256-token limit. The [combined results](../README.md)
 explain why this limits conclusions about scientific reasoning. The run from
 27 November 2026 requires no restart.
+
+The [December 4,096-token pilot](../README.md#gpqa-diamond-pilot) used the AxonAI
+production service separately. Follow the [GPQA checklist](../TODO.md) for a
+new collection. The queue commands below apply to the original 256-token protocol.
 
 `gpqa.py` adds GPQA to an existing L40S FP16 comparison without changing its frozen
 worker code, roster, ledger, checkpoints or completed outcomes. It lives outside

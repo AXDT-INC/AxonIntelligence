@@ -1,5 +1,9 @@
 # AxonAI-v1-27B scientific benchmarks
 
+**17 December 2026 update.** The [two-question GPQA Diamond pilot](#gpqa-diamond-pilot)
+with a 4,096-token output limit is complete. The [full follow-up](TODO.md)
+has not started. The tables below retain the original 256-token results.
+
 The FP16 comparison with Qwen3.8-27B covered **6,199 questions and 12,398 returned responses**.
 On PubMedQA, the primary test of biomedical evidence interpretation, AxonAI answered
 five more questions correctly. The difference was statistically inconclusive.
@@ -90,3 +94,25 @@ paired counts above. The intervals come from the original paired bootstrap
 (10,000 resamples, seed 42). The review used aggregate output only. It did
 not rescore individual answers or independently authenticate the run. The
 private reports, answer keys, examples and responses remain outside Git.
+
+## GPQA Diamond pilot
+
+On 17 December 2026, AxonAI-v1-27B FP16 answered **2 of 2 selected questions
+correctly** with a 4,096-token output limit. Both responses ended naturally and
+produced parseable final answers. They averaged 3,030 generated tokens each.
+The two requests took 11 minutes 19 seconds in total.
+
+The pilot used the first two eligible questions in the frozen roster whose
+original rendered inputs were at most 1,500 tokens long. The [resident service](../v100-inference/README.md#private-api)
+ran on two 32 GB V100 GPUs with its production system prompt. The local scorer
+verified the original report and roster hashes, matched both prompts in order
+and checked the predictions against the private answer key. Only the aggregate
+scoring result was reported.
+
+The pilot shows that the service can finish and correctly format long responses
+on these two questions. It cannot estimate accuracy across GPQA Diamond or
+isolate the effect of the output limit. The November run used a neutral prompt
+on L40S GPUs, and neither Qwen nor a frontier model took part in this pilot.
+The original GPQA scores remain **14/197 for AxonAI and 0/197 for Qwen**.
+
+See the [GPQA follow-up checklist](TODO.md) for the remaining work and time estimates.
