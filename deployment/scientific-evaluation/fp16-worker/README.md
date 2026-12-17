@@ -1,6 +1,8 @@
 # Isolated FP16 benchmark worker
 
-The worker loads one pinned 27B text checkpoint per container and accepts independent, single-turn jobs over standard input. It selects the AxonAI release or the bare Qwen text export by manifest SHA-256 and rehashes every inference shard on startup. It uses the same neutral scientific system message, tokenizer interface, FP16 loader, seed 42, greedy decoding, math SDPA, and fresh cache for both models. The input limit is 2,048 rendered tokens and the output limit is 256 new tokens. The image is pinned by its local immutable ID. [Benchmark design and checkpoint identities](../public-benchmarks.md)
+[Completed L40S benchmark results](../README.md) · [Benchmark plan and checkpoint identities](../public-benchmarks.md)
+
+The worker loads one pinned 27B text checkpoint per container and accepts independent, single-turn jobs over standard input. It selects the AxonAI release or the bare Qwen text export by manifest SHA-256 and rehashes every inference shard on startup. It uses the same neutral scientific system message, tokenizer interface, FP16 loader, seed 42, greedy decoding, math SDPA, and fresh cache for both models. The input limit is 2,048 rendered tokens and the output limit is 256 new tokens. The image is pinned by its local immutable ID.
 
 The benchmark process owns both accepted manifest pins, its neutral prompt and all benchmark environment settings. It imports the ordinary placement planner and decode helpers read-only. The production loader accepts its single release manifest and exposes its original serving interface.
 
@@ -134,16 +136,16 @@ The Qwen 2,048-input/256-output stress request took 25.939 seconds; AxonAI took
 replay, overlength rejection, finite logits and FP32 recurrent-state checks passed.
 The latest isolated CPU runs passed six worker tests and five scorer/ledger tests.
 
-The 6,002-question / 12,004-response collection was launched after qualification.
-Its private progress log is `receipts/l40s-benchmark-20261127/collection-driver.log`;
-`execution.json` identifies the durable host process. Final scores must be read
-from `results.json` together with `completion.json`; qualification timings are not
-benchmark accuracy results. The synthetic planning estimate was 17.3 pair-hours,
-including fixed and variable allowances and assumed per-suite response lengths.
+### Completed collection
 
-GPQA Diamond is queued behind this collection on the same GPU pair. Its separate
-roster has 198 planned questions, 197 eligible questions and 394 response slots;
-one question exceeds the frozen 2,048-token input limit. The original roster,
-ledger and frozen worker code remain unchanged. Combined aggregate results will
-be written to `combined-results.json` after both phases finish. GPQA examples,
-answer keys and raw records remain in the private, Git-ignored run directory.
+After qualification, the first three suites returned 12,004 responses for
+6,002 questions. The [GPQA Diamond extension](../public-extensions/README.md)
+returned 394 responses for 197 eligible questions on the same GPU pair.
+One GPQA question exceeded the 2,048-token input limit. The 17.3 pair-hours
+quoted at launch were a planning estimate for the first phase.
+
+The [aggregate review](../README.md#paired-counts-and-verification) reconciled
+each phase's `results.json` and `completion.json` with `combined-results.json`
+and `combined-completion.json`. The private run directory also held
+`collection-driver.log` and `execution.json`. See how [answer format and output limits](../README.md#answer-format-and-output-limits)
+affected the scores.

@@ -1,11 +1,16 @@
 # Private GPQA Diamond extension
 
+**Completed.** Each model returned 197 responses. The scorer parsed 20 AxonAI
+answers and no Qwen answers under the 256-token limit. The [combined results](../README.md)
+explain why this limits conclusions about scientific reasoning. The run from
+27 November 2026 requires no restart.
+
 `gpqa.py` adds GPQA to an existing L40S FP16 comparison without changing its frozen
 worker code, roster, ledger, checkpoints or completed outcomes. It lives outside
 the worker directory because the running controller hashes that directory before
 each block. Do not modify frozen worker Python or Compose files during collection.
 
-The 27 November 2026 extension is under the private, Git-ignored directory
+The 27 November 2026 extension used the private, Git-ignored directory
 `receipts/l40s-benchmark-20261127/gpqa-extension/`. Access was authenticated against
 the pinned `Idavidrein/gpqa` revision
 `83022cefff930aea54f654c0b282e74b9eeda5c6`. Source contents, questions, choices,
@@ -30,13 +35,15 @@ It verifies hashes of previously completed parent rows without writing to that
 ledger. The worker receives prompts only; source files and gold keys stay on the
 host outside the container. No dataset downloads occur inside inference workers.
 
-Inspect `queue-status.json` and `execution.json` for queue state and process ID.
-Only after confirming no existing queue process is alive, a stopped extension can
-be resumed with:
+## Resuming an interrupted collection
+
+For an incomplete run, inspect `queue-status.json` and `execution.json` for queue
+state and process ID. Check the completion records and confirm that no queue
+process is alive before resuming in the original run directory.
 
 ```bash
 .venv/bin/python -Bu deployment/scientific-evaluation/public-extensions/gpqa.py \
-  queue receipts/l40s-benchmark-20261127
+  queue "${RUN_ROOT:?Set RUN_ROOT to the interrupted parent run directory}"
 ```
 
 Keep the process supervised or detached for long execution. Do not repeat
@@ -44,12 +51,14 @@ Keep the process supervised or detached for long execution. Do not repeat
 completion, this queue continues waiting; resolve the original phase using its
 existing ledger before resuming collection. Avoid editing frozen controller code.
 
+## Aggregate reports
+
 After collection, the extension writes its own `results.json` and `completion.json`,
 then parent-level `combined-results.json` and `combined-completion.json`. Parent
-results remain unchanged. GPQA is descriptive; PubMedQA remains the primary
-contrast. Aggregate reports include eligibility and missingness rather than
-treating the excluded question as an executed example. Total planned coverage is
-6,200 questions, 6,199 eligible and 12,398 response slots.
+results remain unchanged. GPQA is descriptive. PubMedQA remains the primary
+comparison. The [17 December review](../README.md#paired-counts-and-verification)
+reconciled all six files for 6,199 eligible questions out of 6,200 planned and
+12,398 returned responses.
 
 Synthetic tests cover deterministic choices, Unicode JSONL round trips, detection
 of changes to completed parent rows, and additive analysis without overwriting
@@ -62,13 +71,13 @@ the original result:
 
 ## Aggregate progress and completion estimates
 
-Read current counts, inference and format failures, cap hits, throughput and
-provisional completion estimates without scoring accuracy or emitting item IDs,
-examples, keys or raw responses:
+For an active run, read counts, inference and format failures, cap hits,
+throughput and provisional completion estimates. The command omits accuracy,
+item IDs, examples, keys and raw responses.
 
 ```bash
 .venv/bin/python -B deployment/scientific-evaluation/public-extensions/status.py \
-  receipts/l40s-benchmark-20261127
+  "${RUN_ROOT:?Set RUN_ROOT to the parent run directory}"
 ```
 
 The report reads SQLite in read-only mode. It projects the remaining block order
@@ -79,13 +88,9 @@ model load. Estimates exclude outages and scoring time and are provisional until
 both arms have representative observations. Format failures and cap hits can
 overlap and must not be summed as distinct failures.
 
-The current controllers were launched with a new session, stdin connected to
-`/dev/null`, and stdout/stderr connected to private files. They are reparented to
-PID 1 and have no controlling terminal. This host's logind reports
-`KillUserProcesses=false`; the originating SSH session is already abandoned.
-Closing the IDE therefore leaves collection and automatic scoring running. This
-is process detachment, not reboot recovery or automatic restart after a fatal
-error. Keep the host and Docker running, and preserve the frozen code and GPU
-assignment. `benchmark_run.collect` invokes scoring and writes completion after
-the original collection; the GPQA queue then collects, scores and combines both
-aggregate reports without requiring an IDE or another interactive command.
+The November controllers ran in detached sessions with stdin connected to
+`/dev/null` and output directed to private files. For future runs, keep the host
+and Docker running and preserve the frozen code and GPU assignment. Detachment
+alone cannot restart a controller after a reboot or fatal error.
+`benchmark_run.collect` scores the original collection and writes its completion
+record. The GPQA queue then collects, scores and combines the two reports.

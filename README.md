@@ -2,7 +2,9 @@
 
 AxonAI-v1 is an experimental, text-only 27B language model fine-tuned on scientific instruction and response examples derived from biomedical literature. This repository contains the training and packaging code, reproducibility records, and a private inference service. The repository includes selected model metadata. Distribution of model weights, adapters or training examples requires separate approval.
 
-Production validation used the merged FP16 model on two 32 GB V100 GPUs. Three independent requests through a private Unix socket produced the expected answers, including a 255-token response with a 256-token cap. These tests establish that the service loads the model and serves consecutive requests. Scientific performance relative to the base model and clinical suitability remain unestablished. [Validation results](deployment/v100-inference/README.md#production-verification-on-2026-11-25)
+Production validation used the merged FP16 model on two 32 GB V100 GPUs. Three independent requests through a private Unix socket produced the expected answers, including a 255-token response with a 256-token cap. These tests establish that the service loads the model and serves consecutive requests. [Validation results](deployment/v100-inference/README.md#production-verification-on-2026-11-25)
+
+The [FP16 scientific benchmarks](deployment/scientific-evaluation/README.md) compared AxonAI-v1 with Qwen3.8-27B on 6,199 questions. The primary PubMedQA result was inconclusive. AxonAI delivered more correct answers on MedMCQA validation under a 256-token output limit, with substantial differences in how often the models produced a valid final answer. Clinical suitability remains unestablished.
 
 ## Quick start
 

@@ -1,6 +1,6 @@
-# AxonAI-v1 public benchmark plan
+# AxonAI-v1 public benchmark plan and execution
 
-**Proposed on 27 November 2026.** Compare the released FP16 AxonAI-v1 with its original Qwen checkpoint on the same two V100s. Run two hosted frontier models on the same questions to measure the remaining capability gap. The primary question is whether the release answers biomedical research questions more accurately than Qwen when both receive the article evidence. The proposed four-benchmark suite contains 6,200 items and schedules 24,800 answers. The central compute estimate is **33 hours on one GPU pair and $250 total**, before tax and staff time. This is a prospective plan. It contains no benchmark results.
+**[Completed FP16 results and limitations](README.md)** · The [L40S run](#l40s-local-execution-adaptation-27-november-2026) compared AxonAI-v1 with Qwen3.8-27B. Each model returned 6,199 responses, for a total of 12,398. The original 27 November 2026 proposal below included two V100s and two additional hosted models. Its 24,800 responses, 33 pair-hours and $250 budget were planning estimates. The completed run used only the two local models.
 
 ## What the repository supports
 
@@ -94,32 +94,24 @@ local BF16 checkpoints. This is a distinct hardware/runtime condition from the
 V100 proposal above. The L40S worker uses Torch 2.13.0+cu132, CUDA 13.2 and the
 existing Transformers 5.16.1 environment in a newly pinned offline image.
 
-The authorized roster is PubMedQA test (500), MedMCQA validation (4,183), and
-GSM8K test (1,319): 6,002 questions and 12,004 local-arm slots. All questions fit
-the common input budget, and original-Qwen and release tokenizers produced
-identical rendered input IDs throughout. After Hugging Face access was configured,
-GPQA Diamond was added as a separate phase queued on the same GPU pair, preserving
-the original roster and all existing progress. Of its 198 questions, 197 fit the
-frozen input limit; one has 2,803 input tokens and is excluded without truncation.
-The total plan is now 6,200 questions, with 6,199 eligible and 12,398 local-arm
-slots. Hosted model comparisons are outside this execution.
+**[Results reviewed on 17 December 2026](README.md#accuracy).** The first phase
+returned 12,004 responses across PubMedQA test (500 questions), MedMCQA validation
+(4,183) and GSM8K test (1,319). All 6,002 questions fit the input budget. The
+original Qwen and release tokenizers produced identical rendered input IDs.
+The [GPQA Diamond extension](public-extensions/README.md) ran on the same GPU pair
+and returned another 394 responses. Of its 198 questions, 197 fit the input
+limit. One required 2,803 tokens and was excluded for both models before inference.
 
-The private root is `receipts/l40s-benchmark-20261127/`. Source hashes, the roster,
-checkpoint conversion receipts, screening, hardware qualification, attempt ledger
-and raw responses remain there. Frozen SFT and staging text were screened before
-inference; coverage of candidate branches, variants, prior evaluation exposure and
-source-family aliases remains incomplete. Report full public-set scores and mark
-the clean-sensitivity analysis unavailable. Do not describe these as independent
-holdout results. The original historical 51 remain closed.
+The run used the private directory `receipts/l40s-benchmark-20261127/`. Source
+hashes, rosters, checkpoint conversion receipts, screening, hardware qualification,
+the attempt ledger and raw responses stay outside Git. Screening covered frozen
+SFT and staging text before inference. Incomplete coverage of variants, earlier
+evaluation exposure and related sources prevented a separate overlap-screened
+analysis. The scores describe public splits with possible training exposure.
+The original historical 51 remain closed.
 
-The runner counterbalances four sequential blocks on one GPU pair, records claims
-before dispatch, and does not repeat interrupted or completed slots. Results are
-written automatically when collection ends. See the [L40S worker runbook](fp16-worker/README.md#l40s-fp16-public-suite-execution).
-
-Both arms passed full-budget synthetic qualification before collection. The three-suite local run is in progress; no completed comparative accuracy result is claimed here.
-
-The [GPQA extension](public-extensions/README.md) uses the same pinned runtime,
-checkpoints, parser and token budgets. Individual examples, private option mappings,
-gold keys and raw evaluation records remain local under the excluded private run
-root. It produces a separate result and then an additive combined aggregate report;
-the original three-suite result is retained unchanged.
+Both models passed full-budget synthetic qualification. The [L40S worker](fp16-worker/README.md#l40s-fp16-public-suite-execution)
+alternated which model went first across four blocks in the initial phase and
+two blocks in the extension. Both phases used the same runtime, checkpoints,
+parser and token budgets. The extension preserved the first report and wrote a
+separate combined report. See the [paired counts and verification record](README.md#paired-counts-and-verification).
