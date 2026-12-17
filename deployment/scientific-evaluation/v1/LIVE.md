@@ -14,11 +14,11 @@ Use an independently provisioned random 32-byte secret in an owner-only file out
 
 ## CPU acceptance
 
-On clu1, the 40 committed protocol tests and 19 additional CPU-only integration tests passed. The new tests exercise the actual greedy cache loop, teacher-forcing alignment, numerical controls, frozen input/role checks, a complete simulated discovery/prepare/five-load/audit cycle, transactional receipt recovery, HMAC tampering, deadline enforcement, mount policy and reproducible packaging. The test backend uses mocks in place of CUDA, Torch, Transformers, PEFT and the Docker daemon. These results leave the model loader, NVIDIA isolation, numeric equivalence, memory ceiling and performance to be measured on L40S.
+On the production host, the 40 committed protocol tests and 19 additional CPU-only integration tests passed. The new tests exercise the actual greedy cache loop, teacher-forcing alignment, numerical controls, frozen input/role checks, a complete simulated discovery/prepare/five-load/audit cycle, transactional receipt recovery, HMAC tampering, deadline enforcement, mount policy and reproducible packaging. The test backend uses mocks in place of CUDA, Torch, Transformers, PEFT and the Docker daemon. These results leave the model loader, NVIDIA isolation, numeric equivalence, memory ceiling and performance to be measured on L40S.
 
 ## Preparing the transfer
 
-From clu1's repository root, with an output path that does not exist:
+From the repository root on the production host, with an output path that does not exist:
 
 ```sh
 python3 -B deployment/scientific-evaluation/v1/live_package.py build /tmp/ax-l40s-worker.tar

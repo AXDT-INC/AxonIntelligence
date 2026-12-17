@@ -99,7 +99,7 @@ Host `nvidia-smi` sampled board memory every 500 ms. Both cards started at 26,17
 
 ## Recorded smoke run
 
-On 2026-11-23 from 07:13:38 to 07:15:45 UTC, AxonAI-v1 FP16 ran inside AxonOS session 575 on two Tesla V100-SXM2-32GB GPUs on clu1. The recorded run exited 0, completed the initial cached decode with finite logits, and passed all seven prospective controls. Loading took 101.55 s. Sampled board memory peaked at 26,292 and 26,176 MiB. The per-case outputs, timings, fixture scores, GPU identities and model manifest digest are in the [session result](session575-smoke-20261123T0705Z/result.json).
+On 2026-11-23 from 07:13:38 to 07:15:45 UTC, AxonAI-v1 FP16 ran inside AxonOS session 575 on two Tesla V100-SXM2-32GB GPUs. The recorded run exited 0, completed the initial cached decode with finite logits, and passed all seven prospective controls. Loading took 101.55 s. Sampled board memory peaked at 26,292 and 26,176 MiB. The per-case outputs, timings, fixture scores, GPU identities and model manifest digest are in the [session result](session575-smoke-20261123T0705Z/result.json).
 
 The original Stage 1 entry point is `infer.py`. The session added checks for its private, read-only-to-the-worker model files. The first load then failed while mapping shard 2 under the worker's 72 GiB address-space limit. The successful attempt selected the safetensors `pread` backend for CPU checkpoint reads during the Transformers load. The run directory contains the two source patches in application order below, the offline wrapper and the exact session-specific launch script.
 
@@ -142,7 +142,7 @@ First-token timing starts at model prefill. Response timing includes prompt prep
 
 ### Reproducing a recorded test
 
-On the Docker host, select a project-owned Medium session with the verified model and runtime already staged. Set `AXGT_SESSION_ID` and `AXGT_GPU_UUIDS` from its current allocation (two UUIDs, comma-separated in CUDA order). Export `AXGT_RUNTIME_STAGE` as the session directory containing `runtime/usr/local`. The default model path is `/home/aXonian/axonai-v100-fp16/model`. A read-only mount can be selected with `AXGT_MODEL_PATH`.
+On the Docker host, select a project-owned Medium session with the verified model and runtime already staged. Set `AXGT_SESSION_ID` and `AXGT_GPU_UUIDS` from its current allocation (two UUIDs, comma-separated in CUDA order). Export `AXGT_RUNTIME_STAGE` as the session directory containing `runtime/usr/local`. The default model path is the AxonOS session user's `axonai-v100-fp16/model` directory; a custom path can be selected with `AXGT_MODEL_PATH`.
 
 ```bash
 bash run-context-1024.sh "${AXGT_SESSION_ID:?}" "${AXGT_GPU_UUIDS:?}" 2048
@@ -154,18 +154,9 @@ The final argument selects `1024`, `2048`, `4096`, or `sustained`. Each invocati
 
 The 64-layer placement puts 25.049 GiB of weights on each device. The proposed per-device operating budget was 29.130 GiB.
 
-## Allocation snapshot on clu1
+## Allocation snapshot on 2026-11-23
 
-The scheduler transaction at 2026-11-23 05:37:42 UTC and adjacent read-only NVML samples agreed with the live tenant device nodes. All eight cards were V100-SXM2-32GB, compute capability 7.0, driver 580.173.02, with 32,768 MiB reported per card. Utilization was 0% on each card and the NVML compute-process list was empty.
-
-| Host indices | Tenant ownership | Used MiB, by index |
-|---|---|---|
-| 0, 1, 2, 3 | Available to the allocator. Former large session 549 ended and its container was absent. | 0, 0, 0, 0 |
-| 4 | Active session 555, small | 105 |
-| 5, 6 | Active session 571, medium | 150, 1 |
-| 7 | Active session 572, small | 142 |
-
-The live scheduler code matched the checkout (session_manager.py SHA-256 `9aaf2ef4df3f66b90a9ba0b8f941217745fac6a3f031100f8cc5cbb0fe5130e0`). Its configured pool is indices 0–7. The allocator serializes claims, subtracts active and eligible credit-grace allocations, and takes the first available indices. An ended row may retain its old allocation_status and GPU list. Launch requests reference sessions. No credit-grace or allocating session held 0–3 at the snapshot. Supported profile sizes are 1, 2, 4 and 8. The gate has all-card management visibility. The running tenant containers exposed exactly their assigned device nodes. Other running infrastructure comprised the gate, launcher, two Postgres instances, CAPI worker, build worker, buy bot, TLS proxy, TURN and netbird.
+A read-only NVML sample taken at smoke-test preparation confirmed the host topology: eight V100-SXM2-32GB cards, compute capability 7.0, driver 580.173.02, with 32,768 MiB reported per card and no active compute processes. Four indices were available to the allocator; the other four hosted active small and medium sessions, each exposing exactly its assigned device nodes. The allocator serializes claims, subtracts active and eligible credit-grace allocations, and takes the first available indices. Supported profile sizes are 1, 2, 4 and 8. No independently enforceable reservation of the smoke-test pair existed at that time; the reservation decision below records the gap.
 
 ## Runtime
 
@@ -218,9 +209,9 @@ The container is nonprivileged, UID/GID 1000:1000, with all capabilities dropped
 
 ## Session 575 desktop-sharing decision, 2026-11-23
 
-At 06:21 UTC the live scheduler recorded project-reported session 575 as active, allocated, Medium, GPUs 1 and 2, desktop mode (SSH disabled). The scheduler container ID matched Docker. The physical UUIDs were GPU-85a39500-3cd6-4604-7ff4-4c07d48fb086 and GPU-60515032-f798-5aaa-d1e4-acf58ea8bfa8. Session 574 held GPU 0, 555 held 4, 571 held 5 and 6, and 572 held 7. GPU 3 had no active or credit-grace claimant. The lease showed 07:20:59 UTC at that snapshot.
+At 06:21 UTC the live scheduler recorded project-reported session 575 as active, allocated, Medium, GPUs 1 and 2, desktop mode (SSH disabled). The scheduler container ID matched Docker. Five of the remaining six cards were held by four other sessions, one card had no active or credit-grace claimant, and the lease showed 07:20:59 UTC at that snapshot.
 
-NVML reported 32,378 and 32,494 MiB free respectively, above the 29.130 GiB per-card planning budget. Three process samples showed Xorg (host PID 974400) and xfwm4 (974993) on GPU 1. Both PIDs matched the desktop container. GPU 2 had no listed process, and neither GPU had a compute process in the sample. The desktop retains access to both physical cards. UUID scoping isolates this pair from other GPU indices but provides no independent graphics/compute or VRAM allocation within the pair.
+NVML reported 32,378 and 32,494 MiB free respectively, above the 29.130 GiB per-card planning budget. Process samples showed the desktop's Xorg and xfwm4 processes on GPU 1. GPU 2 had no listed process, and neither GPU had a compute process in the sample. The desktop retains access to both physical cards. UUID scoping isolates this pair from other GPU indices but provides no independent graphics/compute or VRAM allocation within the pair.
 
 On release or expiry the live launcher resolves and removes the single managed session container, then cleans up its network. A private-network sibling smoke container would survive that teardown and could still hold a GPU when the scheduler grants the next claim. A launch-time lease check and the smoke timeout leave this gap. A safe concurrent, zero-interference run is unsupported by the inspected deployment.
 
